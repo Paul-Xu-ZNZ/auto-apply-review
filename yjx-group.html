@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自动网申 · 姚家鑫组/曹芃组周数据看板</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #F6F5F1; color: #2C2C2A; padding: 32px 40px 60px; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #888780; margin-bottom: 24px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .tab { padding: 8px 18px; border: 1px solid #D3D1C7; border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; color: #5F5E5A; }
+  .tab.active { background: #2C2C2A; color: #fff; border-color: #2C2C2A; font-weight: 500; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: #fff; border-radius: 10px; padding: 16px 18px; border: 0.5px solid #E3E1D8; }
+  .kpi .label { font-size: 12px; color: #888780; margin-bottom: 6px; }
+  .kpi .num { font-size: 26px; font-weight: 600; }
+  .kpi .num.red { color: #A32D2D; }
+  .kpi .num.amber { color: #854F0B; }
+  .kpi .num.green { color: #3B6D11; }
+  .kpi .note { font-size: 11px; color: #888780; margin-top: 4px; }
+  .alerts { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .alert { font-size: 12px; padding: 6px 12px; border-radius: 999px; }
+  .alert.red { background: #FCEBEB; color: #791F1F; }
+  .alert.amber { background: #FAEEDA; color: #633806; }
+  .alert.green { background: #EAF3DE; color: #27500A; }
+  .panel { background: #fff; border-radius: 12px; border: 0.5px solid #E3E1D8; padding: 20px 22px; margin-bottom: 20px; }
+  .panel h2 { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: #444441; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } body { padding: 20px 16px 40px; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 500; color: #888780; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid #E3E1D8; }
+  td { padding: 8px 10px; border-bottom: 0.5px solid #F1EFE8; }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .tag.red { background: #FCEBEB; color: #A32D2D; }
+  .tag.green { background: #EAF3DE; color: #3B6D11; }
+  .tag.amber { background: #FAEEDA; color: #854F0B; }
+  .tag.gray { background: #F1EFE8; color: #5F5E5A; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #888780; margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+
+<h1>自动网申 · 姚家鑫组 / 曹芃组周数据看板</h1>
+<div class="sub">数据口径：成功率 = 完成/(完成+失败)，进行中不计入分母 ｜ 失败归因：系统进程 / 信息单失误 / 院校库适配 / 其他 ｜ 11-23 起曹芃升任售后主管，顾婷婷/仓雨欣/胡心伟划入曹芃组</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="sections"></div>
+
+<script>
+const COLORS = { sys: '#B4B2A9', info: '#D85A30', lib: '#534AB7', oth: '#C0DD97' };
+
+const GROUPS = [
+  {
+    kind: 'group',
+    id: 'gYjx2',
+    label: '姚家鑫组 10-12 ~ 10-18',
+    kpis: [
+      { label: '网申成功率', value: '75.2%', cls: 'red', note: '97/129 · 环比 🔻6.2pp · 低于大盘 3.6pp' },
+      { label: '任务总量', value: '129', cls: '', note: '失败 32（+11） · 82 学生 / 8 售后' },
+      { label: '系统进程占失败', value: '53.1%', cls: 'red', note: '17 单 · 环比 🔺19.8pp · 主矛盾已切换' },
+      { label: '可前置拦截失败', value: '13 单', cls: 'amber', note: '占失败 40.6% · 拦截后理论 85.3%' }
+    ],
+    alerts: [
+      { level: 'red', text: '系统进程占失败 53.1%（17/32），首次超过信息单失误；「任务超时未完成」10 单分散 6 人 4 校 = 平台侧问题' },
+      { level: 'red', text: '南洋理工 16.7%（1/6）新红灯，5 单失败中 3 单可前置拦截' },
+      { level: 'red', text: '何香颐 / 仓雨欣 / 曹芃 / 顾婷婷 4 人跌破 75% 预警线' },
+      { level: 'amber', text: '港大 13 单失败中 7 单是同一字段 Title of degree/diploma（全公司 35 单）' },
+      { level: 'green', text: '上期干预验证有效：胡心伟 70.4%→81.5%（+11.1pp）、港科 66.7%→83.3%（+16.6pp）' },
+      { level: 'amber', text: '第 1 期遗留项「失败率 <75% 自动预警」逾期未上线，本期 4 人跌破未能提前拦截' }
+    ],
+    people: [
+      { name: '龙思帆', tasks: 31, students: 17, ok: 26, fail: 5, prog: 0, sr: 83.9, fr: 16.1 },
+      { name: '胡心伟', tasks: 27, students: 18, ok: 22, fail: 5, prog: 0, sr: 81.5, fr: 18.5 },
+      { name: '谭欣雨', tasks: 22, students: 15, ok: 17, fail: 5, prog: 0, sr: 77.3, fr: 22.7 },
+      { name: '顾婷婷', tasks: 15, students: 8, ok: 10, fail: 5, prog: 0, sr: 66.7, fr: 33.3 },
+      { name: '仓雨欣', tasks: 10, students: 4, ok: 6, fail: 4, prog: 0, sr: 60.0, fr: 40.0 },
+      { name: '何香颐', tasks: 10, students: 8, ok: 6, fail: 4, prog: 0, sr: 60.0, fr: 40.0 },
+      { name: '曹芃', tasks: 7, students: 7, ok: 4, fail: 3, prog: 0, sr: 57.1, fr: 42.9 },
+      { name: '李宏瑞', tasks: 7, students: 5, ok: 6, fail: 1, prog: 0, sr: 85.7, fr: 14.3 }
+    ],
+    attr: [
+      { name: '系统进程问题', n: 17, color: COLORS.sys },
+      { name: '信息单维护失误', n: 12, color: COLORS.info },
+      { name: '院校库适配问题', n: 2, color: COLORS.lib },
+      { name: '其他', n: 1, color: COLORS.oth }
+    ],
+    daily: [
+      { d: '10-12', t: 28, sr: 67.9 }, { d: '10-13', t: 24, sr: 75.0 },
+      { d: '10-14', t: 23, sr: 82.6 }, { d: '10-15', t: 24, sr: 58.3 },
+      { d: '10-16', t: 16, sr: 100.0 }, { d: '10-17', t: 3, sr: 66.7 },
+      { d: '10-18', t: 11, sr: 81.8 }
+    ],
+    topFails: {
+      '系统进程问题': [
+        ['尝试多次，任务仍未执行完成', '10', '仓雨欣 3 / 谭欣雨 2 / 顾婷婷 2 · 港理工 4、NUS 3'],
+        ['页面/上传 Timeout', '4', '港理工、港大、CUHK、NTU'],
+        ['材料上传规格不符（护照格式 / 成绩单 >3MB）', '2', 'NTU 2 · 可前置拦截'],
+        ['页面元素定位冲突（strict mode）', '1', 'NUS']
+      ],
+      '信息单维护失误': [
+        ['港大教育经历 Title of degree/diploma 缺失', '7', '何香颐 3 / 胡心伟 2 / 谭欣雨 1 / 曹芃 1'],
+        ['联系电话 Tel No. 缺失', '2', '顾婷婷、何香颐'],
+        ['联系地址 Address 缺失', '1', '胡心伟'],
+        ['出生日期 Date of Birth 缺失', '1', '顾婷婷'],
+        ['未填写申请号', '1', '龙思帆（NTU）']
+      ],
+      '其他': [
+        ['NTU 邮箱验证链接已过期', '1', '谭欣雨']
+      ],
+      '院校库适配问题': [
+        ['教育经历-学校所在国家暂未收录', '1', '龙思帆（港大）'],
+        ['教育经历-学校无搜索结果', '1', '仓雨欣（港科）']
+      ]
+    },
+    students: [
+      { name: '胡清清', teacher: '仓雨欣', tasks: 4, fail: 3 },
+      { name: '王家浩', teacher: '龙思帆', tasks: 5, fail: 2 },
+      { name: '胥睿欣', teacher: '龙思帆', tasks: 6, fail: 2 },
+      { name: '杨可意', teacher: '何香颐', tasks: 2, fail: 2 },
+      { name: '何书祺', teacher: '谭欣雨', tasks: 2, fail: 2 },
+      { name: '林心瑶', teacher: '顾婷婷', tasks: 5, fail: 1 },
+      { name: '秦彬', teacher: '顾婷婷', tasks: 3, fail: 1 },
+      { name: '龙沛华', teacher: '谭欣雨', tasks: 3, fail: 1 },
+      { name: '张凯博', teacher: '顾婷婷', tasks: 2, fail: 1 },
+      { name: '林子杰', teacher: '胡心伟', tasks: 2, fail: 1 },
+      { name: '陈缘', teacher: '仓雨欣', tasks: 2, fail: 1 },
+      { name: '仲语栀', teacher: '胡心伟', tasks: 1, fail: 1 },
+      { name: '华孜彦', teacher: '胡心伟', tasks: 1, fail: 1 },
+      { name: '李硕', teacher: '胡心伟', tasks: 1, fail: 1 },
+      { name: '王浩祥', teacher: '胡心伟', tasks: 1, fail: 1 },
+      { name: '邓建卓', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '韩济羽', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '徐思涵', teacher: '龙思帆', tasks: 1, fail: 1 },
+      { name: '吴姿莹', teacher: '顾婷婷', tasks: 1, fail: 1 },
+      { name: '濮新力', teacher: '顾婷婷', tasks: 1, fail: 1 },
+      { name: '刘媛媛', teacher: '何香颐', tasks: 1, fail: 1 },
+      { name: '李朵', teacher: '何香颐', tasks: 1, fail: 1 },
+      { name: '潘芸熙', teacher: '曹芃', tasks: 1, fail: 1 },
+      { name: '莫梓浩', teacher: '曹芃', tasks: 1, fail: 1 },
+      { name: '陈可琪', teacher: '曹芃', tasks: 1, fail: 1 },
+      { name: '高睿晗', teacher: '李宏瑞', tasks: 1, fail: 1 }
+    ]
+  },
+  {
+    kind: 'group',
+    id: 'gYjx3',
+    label: '姚家鑫组 10-19 ~ 10-25',
+    kpis: [
+      { label: '网申成功率', value: '71.4%', cls: 'red', note: '50/70 · 环比 🔻3.8pp · 低于大盘 0.4pp（大盘 71.9%）' },
+      { label: '任务总量', value: '70', cls: '', note: '失败 20（-12） · 42 学生 / 7 售后 · 环比 🔻45.7%' },
+      { label: '系统进程占失败', value: '55.0%', cls: 'red', note: '11 单 · 环比 🔺1.9pp · 连续两期主矛盾' },
+      { label: '可前置拦截失败', value: '12 单', cls: 'amber', note: '信息单 7 + 港大工作经历 5 · 占失败 60.0% · 拦截后理论 88.6%' }
+    ],
+    alerts: [
+      { level: 'red', text: '港大 52.6%（19 单 9 失败）是全组最大失血点：9 单中 5 单为保存前回读「工作经历」字段为空（系统进程），集中爆发在 10/20–10/21' },
+      { level: 'red', text: '李宏瑞 85.7%→50.0%（🔻35.7pp），5 单失败中 4 单是信息单字段/申请号缺失，需一对一复盘' },
+      { level: 'red', text: '系统进程占失败 55.0%（11/20），连续两期主矛盾（53.1%→55.0%）：港大工作经历回读 5 单 + 「尝试多次未完成」4 单 + Timeout/定位冲突 2 单' },
+      { level: 'red', text: '10/25 单日成功率仅 25%（8 单 6 失败），全部集中在 NUS / 港科 / 港中文 / 港大，周末无值守问题未解' },
+      { level: 'amber', text: '单量 129→70（🔻45.7%）、学生 82→42；何香颐本周 0 单，组内人员归属需确认' },
+      { level: 'green', text: '上期干预见效：曹芃 57.1%→87.5%（🔺30.4pp）、顾婷婷 66.7%→75.0%、仓雨欣 60.0%→66.7%；港理工 11 单 100%' }
+    ],
+    people: [
+      { name: '龙思帆', tasks: 16, students: 8, ok: 13, fail: 3, prog: 0, sr: 81.3, fr: 18.8 },
+      { name: '胡心伟', tasks: 15, students: 7, ok: 11, fail: 4, prog: 0, sr: 73.3, fr: 26.7 },
+      { name: '谭欣雨', tasks: 14, students: 11, ok: 9, fail: 5, prog: 0, sr: 64.3, fr: 35.7 },
+      { name: '李宏瑞', tasks: 10, students: 8, ok: 5, fail: 5, prog: 0, sr: 50.0, fr: 50.0 },
+      { name: '曹芃', tasks: 8, students: 2, ok: 7, fail: 1, prog: 0, sr: 87.5, fr: 12.5 },
+      { name: '顾婷婷', tasks: 4, students: 3, ok: 3, fail: 1, prog: 0, sr: 75.0, fr: 25.0 },
+      { name: '仓雨欣', tasks: 3, students: 3, ok: 2, fail: 1, prog: 0, sr: 66.7, fr: 33.3 }
+    ],
+    attr: [
+      { name: '系统进程问题', n: 11, color: COLORS.sys },
+      { name: '信息单维护失误', n: 7, color: COLORS.info },
+      { name: '院校库适配问题', n: 1, color: COLORS.lib },
+      { name: '其他', n: 1, color: COLORS.oth }
+    ],
+    daily: [
+      { d: '10-19', t: 22, sr: 77.3 }, { d: '10-20', t: 12, sr: 75.0 },
+      { d: '10-21', t: 10, sr: 50.0 }, { d: '10-22', t: 8, sr: 100.0 },
+      { d: '10-23', t: 8, sr: 87.5 }, { d: '10-24', t: 2, sr: 100.0 },
+      { d: '10-25', t: 8, sr: 25.0 }
+    ],
+    topFails: {
+      '系统进程问题': [
+        ['港大工作经历保存前回读应填字段为空（Company / Institution、Address）', '5', '10/20–10/21 集中 · 李宏瑞 2 / 胡心伟 2 / 谭欣雨 1 / 顾婷婷 1 · 可前置补数'],
+        ['尝试多次，任务仍未执行完成', '3', '胡心伟 2（NUS / 港科）、曹芃 1（NUS）'],
+        ['尝试多次 + Invalid address line 1', '1', '谭欣雨（城大）'],
+        ['材料上传 Timeout 120s（白底证件照）', '1', '龙思帆（NUS）'],
+        ['页面元素定位冲突 strict mode violation', '1', '谭欣雨（NUS）']
+      ],
+      '信息单维护失误': [
+        ['未填写申请号（NTU 因缺申请号无法继续网申）', '2', '李宏瑞 2'],
+        ['个人信息字段 empty or invalid（Tel No. / Position / Date of Birth）', '3', '李宏瑞、龙思帆、谭欣雨 各 1'],
+        ['教育经历 Part II empty or invalid', '1', '李宏瑞（港大）'],
+        ['Referee Job Title and Position of entry 1 无效', '1', '龙思帆（港科）']
+      ],
+      '院校库适配问题': [
+        ['教育经历-学校无搜索结果', '1', '仓雨欣（港科）']
+      ],
+      '其他': [
+        ['OTP is invalid，please input again', '1', '谭欣雨（港中文）']
+      ]
+    },
+    students: [
+      { name: '卫向晓', teacher: '李宏瑞', tasks: 3, fail: 2 },
+      { name: '张屹轩', teacher: '胡心伟', tasks: 3, fail: 2 },
+      { name: '郑涵丹', teacher: '曹芃', tasks: 6, fail: 1 },
+      { name: '徐千尧', teacher: '龙思帆', tasks: 4, fail: 1 },
+      { name: '孙一翀', teacher: '谭欣雨', tasks: 3, fail: 1 },
+      { name: '孙镔', teacher: '胡心伟', tasks: 3, fail: 1 },
+      { name: '胥睿欣', teacher: '龙思帆', tasks: 2, fail: 1 },
+      { name: '陈怡汐', teacher: '胡心伟', tasks: 2, fail: 1 },
+      { name: '丁李然', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '余东健', teacher: '仓雨欣', tasks: 1, fail: 1 },
+      { name: '周霁', teacher: '龙思帆', tasks: 1, fail: 1 },
+      { name: '戴庭章', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '王一帆', teacher: '李宏瑞', tasks: 1, fail: 1 },
+      { name: '王可欣', teacher: '顾婷婷', tasks: 1, fail: 1 },
+      { name: '王炜彤', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '陈冰凌', teacher: '李宏瑞', tasks: 1, fail: 1 },
+      { name: '陈天宇', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '颜小钧', teacher: '李宏瑞', tasks: 1, fail: 1 }
+    ]
+  },
+  {
+    kind: 'group',
+    id: 'gYjx4',
+    label: '姚家鑫组 10-26 ~ 11-01',
+    kpis: [
+      { label: '网申成功率', value: '77.4%', cls: 'amber', note: '24/31 · 环比 🔺6.0pp · 与大盘持平（大盘 77.5%）' },
+      { label: '任务总量', value: '31', cls: '', note: '失败 7（-13） · 24 学生 / 8 售后 · 环比 🔻55.7%' },
+      { label: '系统进程占失败', value: '28.6%', cls: 'green', note: '2 单 · 环比 🔻26.4pp · 上期主矛盾已缓解' },
+      { label: '可前置拦截失败', value: '3 单', cls: 'amber', note: '占失败 42.9% · 拦截后理论 87.1%' }
+    ],
+    alerts: [
+      { level: 'green', text: '港大 52.6%→81.8%（🔺29.2pp），「工作经历」回读失败从 5 单清零，W4 根因修复验证有效；港科 85.7%（🔺23.7pp）、城大 5 单 100% 同步转好' },
+      { level: 'red', text: '谭欣雨 40.0%（5 单 3 失败）是组内唯一低于 60% 的人：港大教育经历 1、NUS 定位冲突 1、港中深项目 ID 1，三个不同院校各踩一次' },
+      { level: 'amber', text: '院校库适配占失败 28.6%（2/7）：港中深「未唯一匹配项目 ID」+ 港科「教育经历学校无搜索结果」，都是可提前核对的项' },
+      { level: 'amber', text: '单量连续两周腰斩：129→70→31（本周 🔻55.7%），学生 82→42→24；同期大盘仅 -29.6%，组内收缩幅度明显更大' },
+      { level: 'green', text: '系统进程占失败 55.0%→28.6%（🔻26.4pp），超时/尝试多次类从 11 单降到 2 单；本周 7 单失败分散在 6 个学生，无重复失败' }
+    ],
+    people: [
+      { name: '龙思帆', tasks: 12, students: 9, ok: 11, fail: 1, prog: 0, sr: 91.7, fr: 8.3 },
+      { name: '谭欣雨', tasks: 5, students: 3, ok: 2, fail: 3, prog: 0, sr: 40.0, fr: 60.0 },
+      { name: '仓雨欣', tasks: 4, students: 3, ok: 3, fail: 1, prog: 0, sr: 75.0, fr: 25.0 },
+      { name: '胡心伟', tasks: 3, students: 3, ok: 2, fail: 1, prog: 0, sr: 66.7, fr: 33.3 },
+      { name: '顾婷婷', tasks: 3, students: 2, ok: 3, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '曹芃', tasks: 2, students: 2, ok: 1, fail: 1, prog: 0, sr: 50.0, fr: 50.0 },
+      { name: '何香颐', tasks: 1, students: 1, ok: 1, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '李宏瑞', tasks: 1, students: 1, ok: 1, fail: 0, prog: 0, sr: 100.0, fr: 0.0 }
+    ],
+    attr: [
+      { name: '信息单维护失误', n: 3, color: COLORS.info },
+      { name: '系统进程问题', n: 2, color: COLORS.sys },
+      { name: '院校库适配问题', n: 2, color: COLORS.lib }
+    ],
+    daily: [
+      { d: '10-26', t: 7, sr: 85.7 }, { d: '10-27', t: 11, sr: 72.7 },
+      { d: '10-28', t: 4, sr: 75.0 }, { d: '10-29', t: 4, sr: 50.0 },
+      { d: '10-30', t: 4, sr: 100.0 }, { d: '11-01', t: 1, sr: 100.0 }
+    ],
+    topFails: {
+      '信息单维护失误': [
+        ['港大教育经历 Title of degree/diploma（Part I）为空', '2', '仓雨欣、谭欣雨 各 1 · 与上期同字段，未根治'],
+        ['雅思/托福成绩不存在，无法网申', '1', '曹芃（港中文）']
+      ],
+      '系统进程问题': [
+        ['页面元素定位冲突 strict mode violation', '1', '谭欣雨（NUS）'],
+        ['尝试多次，任务仍未执行完成', '1', '龙思帆（港中文）']
+      ],
+      '院校库适配问题': [
+        ['未唯一匹配港中深项目 ID', '1', '谭欣雨'],
+        ['教育经历-学校无搜索结果', '1', '胡心伟（港科）']
+      ]
+    },
+    students: [
+      { name: '汤嘉阳', teacher: '谭欣雨', tasks: 2, fail: 2 },
+      { name: '王佳怡', teacher: '龙思帆', tasks: 2, fail: 1 },
+      { name: '罗凯烨', teacher: '谭欣雨', tasks: 2, fail: 1 },
+      { name: '余东健', teacher: '仓雨欣', tasks: 1, fail: 1 },
+      { name: '王柄凯', teacher: '曹芃', tasks: 1, fail: 1 },
+      { name: '陈秋蓉', teacher: '胡心伟', tasks: 1, fail: 1 }
+    ]
+  },
+  {
+    kind: 'group',
+    id: 'gYjx5',
+    label: '姚家鑫组 11-02 ~ 11-08',
+    kpis: [
+      { label: '网申成功率', value: '81.6%', cls: 'green', note: '62/76 · 环比 🔺4.2pp · 高于大盘 6.9pp（大盘 74.7%）' },
+      { label: '任务总量', value: '76', cls: '', note: '失败 14（+7） · 53 学生 / 9 售后 · 环比 🔺145.2%' },
+      { label: '系统进程占失败', value: '35.7%', cls: 'amber', note: '5 单 · 环比 🔺7.1pp · 上传中断 2 + 超时/重试 3' },
+      { label: '可前置拦截失败', value: '9 单', cls: 'amber', note: '占失败 64.3% · 拦截后理论 92.5%' }
+    ],
+    alerts: [
+      { level: 'green', text: '单量 31→76（🔺145.2%）大幅回升，学生 24→53、售后 8→9 人；成功率 77.4%→81.6%（🔺4.2pp），首次明显跑赢大盘（74.7%，高 6.9pp）' },
+      { level: 'amber', text: '港大仍是主力院校 38 单（占 50%），86.8% 高于组均值；但 5 单失败里 4 单是字段为空（Title of degree 2、工作经历 1、Address 1），属信息单可前置校验项' },
+      { level: 'red', text: '谭欣雨 76.9%（13 单 3 失败）连续两期低于组均值：港中深「未唯一匹配项目 ID」2 单（同一项目 1fbf5c…，何书祺/陈心杰）+ NUS 尝试多次 1 单' },
+      { level: 'amber', text: '顾婷婷 2 单失败均为文件上传中断（Connection broken / IncompleteRead，港理工成绩单、港城大语言成绩），非数据问题而是网络中断，建议加重试与断点续传' },
+      { level: 'green', text: '别德宇本期首次进入数据（2 单 100%）；何香颐、仓雨欣均 100%，组内 4 人零失败' }
+    ],
+    people: [
+      { name: '曹芃', tasks: 25, students: 20, ok: 20, fail: 5, prog: 0, sr: 80.0, fr: 20.0 },
+      { name: '龙思帆', tasks: 19, students: 11, ok: 18, fail: 1, prog: 0, sr: 94.7, fr: 5.3 },
+      { name: '谭欣雨', tasks: 13, students: 8, ok: 10, fail: 3, prog: 0, sr: 76.9, fr: 23.1 },
+      { name: '顾婷婷', tasks: 6, students: 4, ok: 4, fail: 2, prog: 0, sr: 66.7, fr: 33.3 },
+      { name: '李宏瑞', tasks: 4, students: 4, ok: 3, fail: 1, prog: 0, sr: 75.0, fr: 25.0 },
+      { name: '胡心伟', tasks: 4, students: 3, ok: 2, fail: 2, prog: 0, sr: 50.0, fr: 50.0 },
+      { name: '仓雨欣', tasks: 2, students: 1, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '别德宇', tasks: 2, students: 1, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '何香颐', tasks: 1, students: 1, ok: 1, fail: 0, prog: 0, sr: 100.0, fr: 0.0 }
+    ],
+    attr: [
+      { name: '信息单维护失误', n: 5, color: COLORS.info },
+      { name: '系统进程问题', n: 5, color: COLORS.sys },
+      { name: '院校库适配问题', n: 4, color: COLORS.lib }
+    ],
+    daily: [
+      { d: '11-02', t: 18, sr: 72.2 }, { d: '11-03', t: 12, sr: 75.0 },
+      { d: '11-04', t: 15, sr: 86.7 }, { d: '11-05', t: 1, sr: 100.0 },
+      { d: '11-06', t: 24, sr: 87.5 }, { d: '11-07', t: 4, sr: 75.0 },
+      { d: '11-08', t: 2, sr: 100.0 }
+    ],
+    topFails: {
+      '信息单维护失误': [
+        ['港大教育经历 Title of degree/diploma（Part I）为空', '2', '胡心伟、曹芃 各 1 · 与上期同字段，未根治'],
+        ['港大工作经历保存前回读为空（Company / Address）', '1', '曹芃（邓棋心 · Master of Common Law）'],
+        ['港大 Address 字段为空', '1', '曹芃（何浚杰 · LLM）'],
+        ['港大 First Name 为空', '1', '李宏瑞（李亭萱 · MPH）']
+      ],
+      '系统进程问题': [
+        ['文件上传 Connection broken / IncompleteRead', '2', '顾婷婷 · 港理工成绩单、港城大语言成绩'],
+        ['尝试多次，任务仍未执行完成', '2', '谭欣雨（NUS）、胡心伟（港科）'],
+        ['填写教育经历 Timeout 120000ms exceeded', '1', '龙思帆（港城大 赵思晴）']
+      ],
+      '院校库适配问题': [
+        ['未唯一匹配港中深项目 ID（同一项目 1fbf5c…）', '2', '谭欣雨 · 何书祺、陈心杰'],
+        ['NUS Employment History Region 选项「NA」未匹配', '1', '曹芃（董婧雯）'],
+        ['NTU 未找到专业选项（AY2027 入学季遍历失败）', '1', '曹芃（顾奕乾）']
+      ]
+    },
+    students: [
+      { name: '濮新力', teacher: '顾婷婷', tasks: 2, fail: 2 },
+      { name: '顾奕乾', teacher: '曹芃', tasks: 5, fail: 1 },
+      { name: '陈心杰', teacher: '谭欣雨', tasks: 4, fail: 1 },
+      { name: '邓棋心', teacher: '曹芃', tasks: 2, fail: 1 },
+      { name: '王芃坤', teacher: '胡心伟', tasks: 2, fail: 1 },
+      { name: '赵思晴', teacher: '龙思帆', tasks: 1, fail: 1 },
+      { name: '何浚杰', teacher: '曹芃', tasks: 1, fail: 1 },
+      { name: '何书祺', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '贺雅丽', teacher: '胡心伟', tasks: 1, fail: 1 },
+      { name: '董婧雯', teacher: '曹芃', tasks: 1, fail: 1 },
+      { name: '王一诺', teacher: '曹芃', tasks: 1, fail: 1 },
+      { name: '俞盛瀚', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '李亭萱', teacher: '李宏瑞', tasks: 1, fail: 1 }
+    ]
+  },
+  {
+    kind: 'group',
+    id: 'gYjx1109',
+    label: '姚家鑫组 11-09 ~ 11-15',
+    kpis: [
+      { label: '网申成功率', value: '76.3%', cls: 'amber', note: '29/38 · 环比 🔻5.3pp（11-02 那周 81.6%）· 低于大盘 1.0pp（大盘 77.3%）' },
+      { label: '任务总量', value: '38', cls: '', note: '失败 9（-5） · 31 学生 / 7 售后 · 环比 🔻50.0%' },
+      { label: '系统进程占失败', value: '44.4%', cls: 'red', note: '4 单（上期 5 单）· 占比升主因分母缩小 · NUS 页面 2 + 港大回读 1 + Timeout 1' },
+      { label: '可前置拦截失败', value: '5 单', cls: 'amber', note: '信息单 4 + 港大工作经历 1 · 占失败 55.6% · 拦截后理论 89.5%' }
+    ],
+    alerts: [
+      { level: 'red', text: '港大 81.2%（16 单 3 失败）：教育经历 Part I「Title of degree/diploma」为空 2 单（李贝琦 1 人连踩 2 次）+ 工作经历保存前回读 1 单；上期港大 86.8%（38 单 5 失败），绝对失败数降但占比上升' },
+      { level: 'red', text: '胡心伟连续两期 50.0%（4 单 2 失败）：本期是港科推荐人 Job Title 缺失 + NUS「有 Awards 数据但页面未找到 Awards 问题」，一个信息单、一个系统适配，要分开处理' },
+      { level: 'amber', text: '谭欣雨 66.7%（6 单 2 失败）两单都栽在 NUS 页面选项：Region「NA」未匹配、Award Date Year 无唯一空选项；上期她的失败是港中深项目 ID×2 + NUS 尝试多次，NUS 类问题连续两周' },
+      { level: 'amber', text: '单量 76→38（🔻50.0%）、学生 53→31、接单人数 9→7；曹芃从 25 单降到 4 单是主要减量来源，单量回落在组内层面再次出现' },
+      { level: 'green', text: '龙思帆 12 单 91.7%、仓雨欣 2 单 100%；城大 7 单仅 1 失败（Timeout），港理工 3 单全过；港中文 1 单唯一失败是必填信息缺失' }
+    ],
+    people: [
+      { name: '龙思帆', tasks: 12, students: 9, ok: 11, fail: 1, prog: 0, sr: 91.7, fr: 8.3 },
+      { name: '顾婷婷', tasks: 7, students: 6, ok: 5, fail: 2, prog: 0, sr: 71.4, fr: 28.6 },
+      { name: '谭欣雨', tasks: 6, students: 4, ok: 4, fail: 2, prog: 0, sr: 66.7, fr: 33.3 },
+      { name: '曹芃', tasks: 4, students: 4, ok: 3, fail: 1, prog: 0, sr: 75.0, fr: 25.0 },
+      { name: '胡心伟', tasks: 4, students: 3, ok: 2, fail: 2, prog: 0, sr: 50.0, fr: 50.0 },
+      { name: '李宏瑞', tasks: 3, students: 3, ok: 2, fail: 1, prog: 0, sr: 66.7, fr: 33.3 },
+      { name: '仓雨欣', tasks: 2, students: 2, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 }
+    ],
+    attr: [
+      { name: '系统进程问题', n: 4, color: COLORS.sys },
+      { name: '信息单维护失误', n: 4, color: COLORS.info },
+      { name: '院校库适配问题', n: 1, color: COLORS.lib }
+    ],
+    daily: [
+      { d: '11-09', t: 5, sr: 100.0 }, { d: '11-10', t: 10, sr: 60.0 },
+      { d: '11-11', t: 4, sr: 75.0 }, { d: '11-12', t: 11, sr: 72.7 },
+      { d: '11-13', t: 6, sr: 83.3 }, { d: '11-14', t: 2, sr: 100.0 }
+    ],
+    topFails: {
+      '系统进程问题': [
+        ['港大工作经历保存前回读字段为空（Company / Institution）', '1', '顾婷婷（李贝琦）· 与 W4 同字段，修复未彻底'],
+        ['NUS Award Date 第 2 条 Year 当前页面没有唯一的空选项', '1', '谭欣雨（麦家健）'],
+        ['NUS 有 Awards 数据，但页面中未找到 Awards 问题', '1', '胡心伟（马子婷）'],
+        ['Timeout 120000ms exceeded（尝试多次未完成）', '1', '龙思帆（黄柯妮 · 城大）']
+      ],
+      '信息单维护失误': [
+        ['港大教育经历 Part I Title of degree/diploma 为空', '2', '顾婷婷（李贝琦）、李宏瑞（段辛瑶）· 同一字段连续第三周出现'],
+        ['港科 Referee Job Title and Position of entry 2 缺失', '1', '胡心伟（吴子墨）'],
+        ['港中文 Some required information is missing or incomplete', '1', '曹芃（廖子彤）· 未指明字段，需人工核单']
+      ],
+      '院校库适配问题': [
+        ['NUS Employment History Region 选项「NA」未在页面动态选项中匹配', '1', '谭欣雨（付一凯）· 大盘 NUS 同类 5 单，属选项差异']
+      ]
+    },
+    students: [
+      { name: '李贝琦', teacher: '顾婷婷', tasks: 2, fail: 2 },
+      { name: '黄柯妮', teacher: '龙思帆', tasks: 3, fail: 1 },
+      { name: '付一凯', teacher: '谭欣雨', tasks: 2, fail: 1 },
+      { name: '马子婷', teacher: '胡心伟', tasks: 2, fail: 1 },
+      { name: '吴子墨', teacher: '胡心伟', tasks: 1, fail: 1 },
+      { name: '麦家健', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '段辛瑶', teacher: '李宏瑞', tasks: 1, fail: 1 },
+      { name: '廖子彤', teacher: '曹芃', tasks: 1, fail: 1 }
+    ]
+  },
+  {
+    kind: 'group',
+    id: 'gYjx1116',
+    label: '姚家鑫组 11-16 ~ 11-22',
+    kpis: [
+      { label: '网申成功率', value: '75.0%', cls: 'amber', note: '9/12 · 环比 🔻1.3pp（11-09 那周 76.3%）· 低于大盘 1.2pp（大盘 76.2%）' },
+      { label: '任务总量', value: '13', cls: '', note: '失败 3（-6） · 11 学生 / 5 售后 · 环比 🔻65.8%' },
+      { label: '系统进程占失败', value: '0%', cls: 'green', note: '0 单（上期 4 单）· 本期失败仅 3 单：信息单 2 + NUS Region「NA」1 · 另 1 单港理工进行中未计入口径' },
+      { label: '可前置拦截失败', value: '2 单', cls: 'amber', note: '信息单 2 · 占失败 66.7% · 拦截后理论 84.6%' }
+    ],
+    alerts: [
+      { level: 'red', text: '港大教育经历 Part I「Title of degree/diploma」为空又出现 2 单：仓雨欣（王博）、龙思帆（卢芹芹）各 1；该字段 W7 刚出现 2 单（顾婷婷、李宏瑞），连续两周踩同一信息单字段，建议核对港大信息单模板里学位名称的填写规范' },
+      { level: 'amber', text: '谭欣雨（李安迪）NUS Employment History Region 选项「NA」未匹配，连续第二周出现 NUS 选项类问题（上期 Region「NA」+ Award Date Year 各 1）；属院校库适配，建议提脚本/院校库适配工单而不是让售后反复重试' },
+      { level: 'amber', text: '单量 38→13（🔻65.8%）、学生 31→11、接单人数 7→5；顾婷婷 4 单占本期口径单量 33%，组内单量连续两周回落，注意产能排布' },
+      { level: 'green', text: '顾婷婷 4 单全过（港大 / 港中文 ×2 / 城大）；胡心伟从上期 50.0% 回到 100%（2 单全过），系统进程类失败本期清零（上期 4 单）' }
+    ],
+    people: [
+      { name: '顾婷婷', tasks: 4, students: 3, ok: 4, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '胡心伟', tasks: 3, students: 2, ok: 2, fail: 0, prog: 1, sr: 100.0, fr: 0.0 },
+      { name: '仓雨欣', tasks: 2, students: 2, ok: 1, fail: 1, prog: 0, sr: 50.0, fr: 50.0 },
+      { name: '谭欣雨', tasks: 2, students: 2, ok: 1, fail: 1, prog: 0, sr: 50.0, fr: 50.0 },
+      { name: '龙思帆', tasks: 2, students: 2, ok: 1, fail: 1, prog: 0, sr: 50.0, fr: 50.0 }
+    ],
+    attr: [
+      { name: '信息单维护失误', n: 2, color: COLORS.info },
+      { name: '院校库适配问题', n: 1, color: COLORS.lib }
+    ],
+    daily: [
+      { d: '11-16', t: 2, sr: 50.0 }, { d: '11-17', t: 2, sr: 100.0 },
+      { d: '11-18', t: 1, sr: 100.0 }, { d: '11-19', t: 3, sr: 50.0 },
+      { d: '11-20', t: 5, sr: 80.0 }
+    ],
+    topFails: {
+      '信息单维护失误': [
+        ['港大教育经历 Part I Title of degree/diploma 为空', '2', '仓雨欣（王博）、龙思帆（卢芹芹）· 同字段连续第二周出现']
+      ],
+      '院校库适配问题': [
+        ['NUS Employment History Region 选项「NA」未在页面动态选项中匹配', '1', '谭欣雨（李安迪）· 大盘 NUS 同类 5 单，属选项差异']
+      ]
+    },
+    students: [
+      { name: '王博', teacher: '仓雨欣', tasks: 1, fail: 1 },
+      { name: '李安迪', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '卢芹芹', teacher: '龙思帆', tasks: 1, fail: 1 }
+    ]
+  },
+  {
+    kind: 'group',
+    id: 'gYjx1123',
+    label: '姚家鑫组 11-23 ~ 11-29',
+    kpis: [
+      { label: '网申成功率', value: '54.5%', cls: 'red', note: '6/11 · 低于大盘 23.0pp（大盘 77.5%）· 组员调整环比不可比' },
+      { label: '任务总量', value: '11', cls: '', note: '失败 5 · 10 学生 / 3 售后' },
+      { label: '系统进程占失败', value: '40.0%', cls: 'amber', note: '2 单：上传中断 1 + 尝试多次 1' },
+      { label: '可前置拦截失败', value: '3 单', cls: 'red', note: '信息单 3 · 占失败 60% · 拦截后理论 72.7%' }
+    ],
+    alerts: [
+      { level: 'red', text: '组织调整：曹芃升任售后主管，顾婷婷 / 仓雨欣 / 胡心伟划入曹芃组；本期姚家鑫组为曹芃 / 李宏瑞 / 谭欣雨 3 人口径，与上期 5 人不可直接对比' },
+      { level: 'red', text: '李宏瑞 2 单全失败（成功率 0%）：港大教育经历 Part I「Title of degree/diploma」为空（蔡文祺）+ 港理工尝试多次（同一学生）；港大该字段已连续第三周出现（W7 2 单、W8 2 单、本期 1 单），建议核对港大信息单学位名称填写规范' },
+      { level: 'red', text: '组成功率 54.5% 远低于大盘 77.5%：5 单失败中 3 单是信息单可前置项（城大身份证号无效、港大学位名称为空、港中文雅思/托福成绩缺失），均可在提交前核对拦截' },
+      { level: 'amber', text: '谭欣雨（周乐天）港理工成绩单上传 Connection broken / IncompleteRead——上传中断类问题第三周出现（W5 顾婷婷 2 单、本期 1 单），建议自动化侧加重试与断点续传' },
+      { level: 'amber', text: '伊尔潘江 1 单网申已完成但客户放弃，按口径计入完成；曹芃 6 单中 4 单过（66.7%），2 单失败均为信息单问题' },
+      { level: 'green', text: '刘嘉淇 / 廖舒怡 / 廖泽熙 / 王胤铮 4 名学生零失败，港理工以外院校城大 / 港大 / 港科 / 港中文均有完成单' }
+    ],
+    people: [
+      { name: '曹芃', tasks: 6, students: 6, ok: 4, fail: 2, prog: 0, sr: 66.7, fr: 33.3 },
+      { name: '谭欣雨', tasks: 3, students: 3, ok: 2, fail: 1, prog: 0, sr: 66.7, fr: 33.3 },
+      { name: '李宏瑞', tasks: 2, students: 1, ok: 0, fail: 2, prog: 0, sr: 0.0, fr: 100.0 }
+    ],
+    attr: [
+      { name: '信息单维护失误', n: 3, color: COLORS.info },
+      { name: '系统进程问题', n: 2, color: COLORS.sys }
+    ],
+    daily: [
+      { d: '11-23', t: 2, sr: 50.0 }, { d: '11-24', t: 1, sr: 0.0 },
+      { d: '11-25', t: 2, sr: 50.0 }, { d: '11-26', t: 2, sr: 50.0 },
+      { d: '11-27', t: 2, sr: 50.0 }
+    ],
+    topFails: {
+      '信息单维护失误': [
+        ['城大个人信息身份证号无效（Please input correct resident identity card number）', '1', '曹芃（何梓允）· 重试多次仍失败，需核对信息单证件号'],
+        ['港大教育经历 Part I Title of degree/diploma 为空', '1', '李宏瑞（蔡文祺）· 同字段连续第三周出现'],
+        ['港中文雅思或托福成绩不存在，无法进行网申', '1', '曹芃（张铭轩）· 提交前核对语言成绩']
+      ],
+      '系统进程问题': [
+        ['成绩单上传 Connection broken / IncompleteRead', '1', '谭欣雨（周乐天 · 港理工）· 上传中断类第三周出现'],
+        ['尝试多次，任务仍未执行完成', '1', '李宏瑞（蔡文祺 · 港理工）']
+      ]
+    },
+    students: [
+      { name: '蔡文祺', teacher: '李宏瑞', tasks: 2, fail: 2 },
+      { name: '何梓允', teacher: '曹芃', tasks: 1, fail: 1 },
+      { name: '张铭轩', teacher: '曹芃', tasks: 1, fail: 1 },
+      { name: '周乐天', teacher: '谭欣雨', tasks: 1, fail: 1 }
+    ]
+  },
+  {
+    kind: 'group',
+    id: 'gYjx1123b',
+    label: '曹芃组 11-23 ~ 11-29',
+    kpis: [
+      { label: '网申成功率', value: '88.9%', cls: 'green', note: '8/9 · 高于大盘 11.4pp（大盘 77.5%）· 首期独立成组' },
+      { label: '任务总量', value: '9', cls: '', note: '失败 1 · 8 学生 / 3 售后' },
+      { label: '系统进程占失败', value: '100%', cls: 'amber', note: '1 单：城大页面 Timeout，唯一失败' },
+      { label: '可前置拦截失败', value: '0 单', cls: 'green', note: '无信息单 / 院校库类失败' }
+    ],
+    alerts: [
+      { level: 'green', text: '曹芃组首期独立成组（曹芃升任售后主管，顾婷婷 / 仓雨欣 / 胡心伟划入）：3 人 9 单 88.9%，显著跑赢大盘（77.5%，高 11.4pp）' },
+      { level: 'amber', text: '顾婷婷（姚雯宣）城大 Public Examination Results 页面 Timeout 120s 是唯一失败；城大 6 单中 5 单全过，仅此 1 单超时' },
+      { level: 'green', text: '胡心伟从连续两期 50.0% 回到 100%（2 单全过）；仓雨欣 2 单全过（港大 / 城大）；顾婷婷 5 单 4 过（80.0%）' }
+    ],
+    people: [
+      { name: '顾婷婷', tasks: 5, students: 4, ok: 4, fail: 1, prog: 0, sr: 80.0, fr: 20.0 },
+      { name: '仓雨欣', tasks: 2, students: 1, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '胡心伟', tasks: 2, students: 2, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 }
+    ],
+    attr: [
+      { name: '系统进程问题', n: 1, color: COLORS.sys }
+    ],
+    daily: [
+      { d: '11-23', t: 2, sr: 100.0 }, { d: '11-24', t: 2, sr: 100.0 },
+      { d: '11-25', t: 1, sr: 100.0 }, { d: '11-27', t: 4, sr: 75.0 }
+    ],
+    topFails: {
+      '系统进程问题': [
+        ['城大 Public Examination Results 页面 Timeout 120s exceeded', '1', '顾婷婷（姚雯宣）· 城大其余 5 单全过，属偶发超时']
+      ]
+    },
+    students: [
+      { name: '姚雯宣', teacher: '顾婷婷', tasks: 1, fail: 1 }
+    ]
+  }
+];
+
+const SECTIONS = GROUPS;
+
+const tabsEl = document.getElementById('tabs');
+const sectionsEl = document.getElementById('sections');
+
+SECTIONS.forEach((s, si) => {
+  const tab = document.createElement('div');
+  const isLast = si === SECTIONS.length - 1;
+  tab.className = 'tab' + (isLast ? ' active' : '');
+  tab.textContent = s.label;
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(s.id).classList.add('active');
+  };
+  tabsEl.appendChild(tab);
+
+  const div = document.createElement('div');
+  div.className = 'section' + (isLast ? ' active' : '');
+  div.id = s.id;
+
+  const kpisHtml = `<div class="kpis">${s.kpis.map(k => `<div class="kpi"><div class="label">${k.label}</div><div class="num ${k.cls}">${k.value}</div><div class="note">${k.note}</div></div>`).join('')}</div>`;
+  const alertsHtml = `<div class="alerts">${s.alerts.map(a => `<span class="alert ${a.level}">${a.text}</span>`).join('')}</div>`;
+  const attrTotal = s.attr.reduce((sum, a) => sum + a.n, 0);
+
+  if (s.kind === 'week') {
+    div.innerHTML = `
+      ${kpisHtml}
+      ${alertsHtml}
+      <div class="grid2">
+        <div class="panel">
+          <h2>分校成功率 × 使用率</h2>
+          <div class="legend"><span><i style="background:#D85A30"></i>成功率</span><span><i style="background:#5F5E5A"></i>使用率</span><span style="color:#A32D2D">— 70% 目标线</span></div>
+          <div style="position:relative;height:380px"><canvas id="${s.id}-main" role="img" aria-label="分校成功率与使用率柱状图">分校</canvas></div>
+        </div>
+        <div class="panel">
+          <h2>失败归因（共 ${attrTotal} 单）</h2>
+          <div style="position:relative;height:380px"><canvas id="${s.id}-attr" role="img" aria-label="失败归因占比环形图">失败归因</canvas></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>日趋势</h2>
+        <div style="position:relative;height:240px"><canvas id="${s.id}-daily" role="img" aria-label="每日任务量与成功率趋势">日趋势</canvas></div>
+      </div>
+      <div class="panel">
+        <h2>分校明细</h2>
+        <table style="table-layout:fixed">
+          <thead><tr><th>院校</th><th>任务数</th><th>成功</th><th>失败</th><th>成功率</th><th>使用率</th><th>备注</th></tr></thead>
+          <tbody>${s.schools.map(sc => `<tr><td>${sc.name}</td><td>${sc.tasks}</td><td>${sc.ok}</td><td>${sc.fail}</td><td><span class="tag ${sc.sr >= 70 ? 'green' : 'red'}">${sc.sr}%</span></td><td>${sc.ur}%</td><td style="color:#888780;font-size:12px">${sc.note || '—'}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>失败原因 TOP（按归因分类）</h2>
+        ${Object.entries(s.topFails).map(([cat, rows]) => `<div style="margin-bottom:16px"><div style="font-size:13px;font-weight:500;margin-bottom:6px">${cat}</div><table><tbody>${rows.map(r => `<tr><td style="width:55%">${r[0]}</td><td style="width:12%">${r[1]} 单</td><td style="color:#888780;font-size:12px">${r[2]}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+      </div>
+    `;
+  } else if (s.kind === 'group') {
+    div.innerHTML = `
+      ${kpisHtml}
+      ${alertsHtml}
+      <div class="grid2">
+        <div class="panel">
+          <h2>售后老师 · 任务量 × 失败率</h2>
+          <div class="legend"><span><i style="background:#5F5E5A"></i>任务数</span><span style="color:#A32D2D">— 失败率（右轴）</span></div>
+          <div style="position:relative;height:340px"><canvas id="${s.id}-main" role="img" aria-label="售后老师任务量与失败率">售后老师</canvas></div>
+        </div>
+        <div class="panel">
+          <h2>失败归因（共 ${attrTotal} 单）</h2>
+          <div style="position:relative;height:340px"><canvas id="${s.id}-attr" role="img" aria-label="失败归因占比环形图">失败归因</canvas></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>日趋势</h2>
+        <div style="position:relative;height:240px"><canvas id="${s.id}-daily" role="img" aria-label="每日任务量与成功率趋势">日趋势</canvas></div>
+      </div>
+      <div class="panel">
+        <h2>售后明细</h2>
+        <table style="table-layout:fixed">
+          <thead><tr><th>售后老师</th><th>任务数</th><th>服务学生</th><th>成功</th><th>失败</th><th>进行中</th><th>成功率</th><th>失败率</th></tr></thead>
+          <tbody>${s.people.map(p => `<tr><td>${p.name}</td><td>${p.tasks}</td><td>${p.students}</td><td>${p.ok}</td><td>${p.fail}</td><td>${p.prog || 0}</td><td><span class="tag ${p.sr >= 80 ? 'green' : (p.sr >= 70 ? 'amber' : 'red')}">${p.sr}%</span></td><td><span class="tag ${p.fr <= 15 ? 'green' : (p.fr <= 25 ? 'amber' : 'red')}">${p.fr}%</span></td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>失败原因 TOP（按归因分类）</h2>
+        ${Object.entries(s.topFails).map(([cat, rows]) => `<div style="margin-bottom:16px"><div style="font-size:13px;font-weight:500;margin-bottom:6px">${cat}</div><table><tbody>${rows.map(r => `<tr><td style="width:55%">${r[0]}</td><td style="width:12%">${r[1]} 单</td><td style="color:#888780;font-size:12px">${r[2]}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+      </div>
+      <div class="panel">
+        <h2>失败学生明细</h2>
+        <table>
+          <thead><tr><th>学生</th><th>售后老师</th><th>任务数</th><th>失败</th><th>状态</th></tr></thead>
+          <tbody>${s.students.map(st => `<tr><td>${st.name}</td><td>${st.teacher}</td><td>${st.tasks}</td><td>${st.fail}</td><td>${st.fail >= st.tasks ? '<span class="tag red">全失败</span>' : '<span class="tag amber">部分失败</span>'}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    `;
+  }
+  sectionsEl.appendChild(div);
+
+  // attr donut (shared)
+  new Chart(document.getElementById(s.id + '-attr'), {
+    type: 'doughnut',
+    data: { labels: s.attr.map(a => a.name), datasets: [{ data: s.attr.map(a => a.n), backgroundColor: s.attr.map(a => a.color), borderWidth: 2, borderColor: '#fff' }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '58%',
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#5F5E5A', font: { size: 12 }, padding: 14 } },
+        tooltip: { callbacks: { label: c => c.label + ': ' + c.raw + ' 单' } }
+      }
+    }
+  });
+
+  // daily chart (shared)
+  new Chart(document.getElementById(s.id + '-daily'), {
+    type: 'bar',
+    data: {
+      labels: s.daily.map(x => x.d),
+      datasets: [
+        { label: '任务量', data: s.daily.map(x => x.t), backgroundColor: '#B5D4F4', borderRadius: 3, yAxisID: 'y' },
+        { label: '成功率%', data: s.daily.map(x => x.sr), type: 'line', borderColor: '#D85A30', backgroundColor: '#D85A30', tension: 0.3, yAxisID: 'y1', pointRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#5F5E5A', font: { size: 12 } } } },
+      scales: {
+        y: { position: 'left', grid: { color: 'rgba(128,128,128,.12)' }, ticks: { color: '#888780' }, title: { display: true, text: '任务量', color: '#888780', font: { size: 11 } } },
+        y1: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { color: '#888780', callback: v => v + '%' } },
+        x: { grid: { display: false }, ticks: { color: '#888780' } }
+      }
+    }
+  });
+
+  if (s.kind === 'week') {
+    new Chart(document.getElementById(s.id + '-main'), {
+      type: 'bar',
+      data: {
+        labels: s.schools.map(sc => sc.name.replace('香港中文大学（深圳）', '港中文(深圳)')),
+        datasets: [
+          { label: '成功率', data: s.schools.map(sc => sc.sr), backgroundColor: '#D85A30', borderRadius: 3 },
+          { label: '使用率', data: s.schools.map(sc => sc.ur), backgroundColor: '#5F5E5A', borderRadius: 3 }
+        ]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + c.raw + '%' } } },
+        scales: { x: { max: 110, grid: { color: 'rgba(128,128,128,.12)' }, ticks: { color: '#888780', callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { color: '#B4B2A9', font: { size: 11 } } } }
+      }
+    });
+  } else if (s.kind === 'group') {
+    new Chart(document.getElementById(s.id + '-main'), {
+      type: 'bar',
+      data: {
+        labels: s.people.map(p => p.name),
+        datasets: [
+          { label: '任务数', data: s.people.map(p => p.tasks), backgroundColor: '#5F5E5A', borderRadius: 3, yAxisID: 'y' },
+          { label: '失败率%', data: s.people.map(p => p.fr), type: 'line', borderColor: '#A32D2D', backgroundColor: '#A32D2D', tension: 0.3, yAxisID: 'y1', pointRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + c.raw } } },
+        scales: {
+          y: { position: 'left', grid: { color: 'rgba(128,128,128,.12)' }, ticks: { color: '#888780' }, title: { display: true, text: '任务数', color: '#888780', font: { size: 11 } } },
+          y1: { position: 'right', min: 0, max: 60, grid: { display: false }, ticks: { color: '#888780', callback: v => v + '%' } },
+          x: { grid: { display: false }, ticks: { color: '#888780', font: { size: 11 } } }
+        }
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>
