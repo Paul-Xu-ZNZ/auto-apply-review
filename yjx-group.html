@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>自动网申 · 姚家鑫组/曹芃组周数据看板</title>
+<title>自动网申 · 姚家鑫组周数据看板</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,8 +47,8 @@
 </head>
 <body>
 
-<h1>自动网申 · 姚家鑫组 / 曹芃组周数据看板</h1>
-<div class="sub">数据口径：成功率 = 完成/(完成+失败)，进行中不计入分母 ｜ 失败归因：系统进程 / 信息单失误 / 院校库适配 / 其他 ｜ 11-23 起曹芃升任售后主管，顾婷婷/仓雨欣/胡心伟划入曹芃组 ｜ 11-30 起姚组李宏瑞退出、龙思帆加入</div>
+<h1>自动网申 · 姚家鑫组周数据看板</h1>
+<div class="sub">数据口径：成功率 = 完成/(完成+失败)，进行中不计入分母 ｜ 失败归因：系统进程 / 信息单失误 / 院校库适配 / 其他 ｜ 曹芃团队（顾婷婷/仓雨欣/胡心伟）本质同属本组，11-23 起统一合并统计 ｜ 11-30 起李宏瑞退出、龙思帆加入</div>
 
 <div class="tabs" id="tabs"></div>
 <div id="sections"></div>
@@ -476,116 +476,88 @@ const GROUPS = [
     id: 'gYjx1123',
     label: '姚家鑫组 11-23 ~ 11-29',
     kpis: [
-      { label: '网申成功率', value: '54.5%', cls: 'red', note: '6/11 · 低于大盘 23.0pp（大盘 77.5%）· 组员调整环比不可比' },
-      { label: '任务总量', value: '11', cls: '', note: '失败 5 · 10 学生 / 3 售后' },
-      { label: '系统进程占失败', value: '40.0%', cls: 'amber', note: '2 单：上传中断 1 + 尝试多次 1' },
-      { label: '可前置拦截失败', value: '3 单', cls: 'red', note: '信息单 3 · 占失败 60% · 拦截后理论 72.7%' }
+      { label: '网申成功率', value: '70.0%', cls: 'amber', note: '14/20 · 低于大盘 7.5pp（大盘 77.5%）· 曹芃团队并入本组统一统计' },
+      { label: '任务总量', value: '20', cls: '', note: '失败 6 · 17 学生 / 6 售后（含曹芃团队 3 人）' },
+      { label: '系统进程占失败', value: '50.0%', cls: 'amber', note: '3 单：上传中断 1 + 尝试多次 1 + 城大 Timeout 1' },
+      { label: '可前置拦截失败', value: '3 单', cls: 'red', note: '信息单 3 · 占失败 50% · 拦截后理论 85.0%' }
     ],
     alerts: [
-      { level: 'red', text: '组织调整：曹芃升任售后主管，顾婷婷 / 仓雨欣 / 胡心伟划入曹芃组；本期姚家鑫组为曹芃 / 李宏瑞 / 谭欣雨 3 人口径，与上期 5 人不可直接对比' },
+      { level: 'amber', text: '口径说明：曹芃升任售后主管后，其团队（顾婷婷 / 仓雨欣 / 胡心伟）本质仍属本组，本期起曹芃团队与姚组统一合并统计，不再拆分 tab' },
+      { level: 'red', text: '组成功率 70.0% 低于大盘 77.5%（低 7.5pp）：6 单失败中 3 单是信息单可前置项（港大学位名称为空、港中文雅思/托福成绩缺失、城大身份证号无效），均可在提交前核对拦截' },
       { level: 'red', text: '李宏瑞 2 单全失败（成功率 0%）：港大教育经历 Part I「Title of degree/diploma」为空（蔡文祺）+ 港理工尝试多次（同一学生）；港大该字段已连续第三周出现（W7 2 单、W8 2 单、本期 1 单），建议核对港大信息单学位名称填写规范' },
-      { level: 'red', text: '组成功率 54.5% 远低于大盘 77.5%：5 单失败中 3 单是信息单可前置项（城大身份证号无效、港大学位名称为空、港中文雅思/托福成绩缺失），均可在提交前核对拦截' },
-      { level: 'amber', text: '谭欣雨（周乐天）港理工成绩单上传 Connection broken / IncompleteRead——上传中断类问题第三周出现（W5 顾婷婷 2 单、本期 1 单），建议自动化侧加重试与断点续传' },
-      { level: 'amber', text: '伊尔潘江 1 单网申已完成但客户放弃，按口径计入完成；曹芃 6 单中 4 单过（66.7%），2 单失败均为信息单问题' },
-      { level: 'green', text: '刘嘉淇 / 廖舒怡 / 廖泽熙 / 王胤铮 4 名学生零失败，港理工以外院校城大 / 港大 / 港科 / 港中文均有完成单' }
+      { level: 'amber', text: '上传中断类第三周出现：谭欣雨（周乐天）港理工成绩单上传 Connection broken / IncompleteRead；顾婷婷（姚雯宣）城大 Public Examination Results 页面 Timeout 120s——建议自动化侧加重试与断点续传' },
+      { level: 'green', text: '曹芃 6 单 4 过（66.7%）、顾婷婷 5 单 4 过（80.0%）、谭欣雨 3 单 2 过；仓雨欣 / 胡心伟全部通过' }
     ],
     people: [
       { name: '曹芃', tasks: 6, students: 6, ok: 4, fail: 2, prog: 0, sr: 66.7, fr: 33.3 },
+      { name: '顾婷婷', tasks: 5, students: 4, ok: 4, fail: 1, prog: 0, sr: 80.0, fr: 20.0 },
       { name: '谭欣雨', tasks: 3, students: 3, ok: 2, fail: 1, prog: 0, sr: 66.7, fr: 33.3 },
-      { name: '李宏瑞', tasks: 2, students: 1, ok: 0, fail: 2, prog: 0, sr: 0.0, fr: 100.0 }
+      { name: '仓雨欣', tasks: 2, students: 1, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '李宏瑞', tasks: 2, students: 1, ok: 0, fail: 2, prog: 0, sr: 0.0, fr: 100.0 },
+      { name: '胡心伟', tasks: 2, students: 2, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 }
     ],
     attr: [
       { name: '信息单维护失误', n: 3, color: COLORS.info },
-      { name: '系统进程问题', n: 2, color: COLORS.sys }
+      { name: '系统进程问题', n: 3, color: COLORS.sys }
     ],
     daily: [
-      { d: '11-23', t: 2, sr: 50.0 }, { d: '11-24', t: 1, sr: 0.0 },
-      { d: '11-25', t: 2, sr: 50.0 }, { d: '11-26', t: 2, sr: 50.0 },
-      { d: '11-27', t: 2, sr: 50.0 }
+      { d: '11-23', t: 5, sr: 80.0 }, { d: '11-24', t: 3, sr: 66.7 },
+      { d: '11-25', t: 4, sr: 75.0 }, { d: '11-26', t: 2, sr: 50.0 },
+      { d: '11-27', t: 6, sr: 66.7 }
     ],
     topFails: {
       '信息单维护失误': [
-        ['城大个人信息身份证号无效（Please input correct resident identity card number）', '1', '曹芃（何梓允）· 重试多次仍失败，需核对信息单证件号'],
         ['港大教育经历 Part I Title of degree/diploma 为空', '1', '李宏瑞（蔡文祺）· 同字段连续第三周出现'],
-        ['港中文雅思或托福成绩不存在，无法进行网申', '1', '曹芃（张铭轩）· 提交前核对语言成绩']
+        ['港中文雅思或托福成绩不存在，无法进行网申', '1', '曹芃（张铭轩）· 提交前核对语言成绩'],
+        ['城大个人信息身份证号无效', '1', '曹芃（何梓允）· 重试多次仍失败，需核对信息单证件号']
       ],
       '系统进程问题': [
         ['成绩单上传 Connection broken / IncompleteRead', '1', '谭欣雨（周乐天 · 港理工）· 上传中断类第三周出现'],
-        ['尝试多次，任务仍未执行完成', '1', '李宏瑞（蔡文祺 · 港理工）']
+        ['尝试多次，任务仍未执行完成', '1', '李宏瑞（蔡文祺 · 港理工）'],
+        ['城大 Public Examination Results 页面 Timeout 120s', '1', '顾婷婷（姚雯宣）· 城大其余 5 单全过，属偶发超时']
       ]
     },
     students: [
       { name: '蔡文祺', teacher: '李宏瑞', tasks: 2, fail: 2 },
       { name: '何梓允', teacher: '曹芃', tasks: 1, fail: 1 },
       { name: '张铭轩', teacher: '曹芃', tasks: 1, fail: 1 },
-      { name: '周乐天', teacher: '谭欣雨', tasks: 1, fail: 1 }
-    ]
-  },
-  {
-    kind: 'group',
-    id: 'gYjx1123b',
-    label: '曹芃组 11-23 ~ 11-29',
-    kpis: [
-      { label: '网申成功率', value: '88.9%', cls: 'green', note: '8/9 · 高于大盘 11.4pp（大盘 77.5%）· 首期独立成组' },
-      { label: '任务总量', value: '9', cls: '', note: '失败 1 · 8 学生 / 3 售后' },
-      { label: '系统进程占失败', value: '100%', cls: 'amber', note: '1 单：城大页面 Timeout，唯一失败' },
-      { label: '可前置拦截失败', value: '0 单', cls: 'green', note: '无信息单 / 院校库类失败' }
-    ],
-    alerts: [
-      { level: 'green', text: '曹芃组首期独立成组（曹芃升任售后主管，顾婷婷 / 仓雨欣 / 胡心伟划入）：3 人 9 单 88.9%，显著跑赢大盘（77.5%，高 11.4pp）' },
-      { level: 'amber', text: '顾婷婷（姚雯宣）城大 Public Examination Results 页面 Timeout 120s 是唯一失败；城大 6 单中 5 单全过，仅此 1 单超时' },
-      { level: 'green', text: '胡心伟从连续两期 50.0% 回到 100%（2 单全过）；仓雨欣 2 单全过（港大 / 城大）；顾婷婷 5 单 4 过（80.0%）' }
-    ],
-    people: [
-      { name: '顾婷婷', tasks: 5, students: 4, ok: 4, fail: 1, prog: 0, sr: 80.0, fr: 20.0 },
-      { name: '仓雨欣', tasks: 2, students: 1, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
-      { name: '胡心伟', tasks: 2, students: 2, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 }
-    ],
-    attr: [
-      { name: '系统进程问题', n: 1, color: COLORS.sys }
-    ],
-    daily: [
-      { d: '11-23', t: 2, sr: 100.0 }, { d: '11-24', t: 2, sr: 100.0 },
-      { d: '11-25', t: 1, sr: 100.0 }, { d: '11-27', t: 4, sr: 75.0 }
-    ],
-    topFails: {
-      '系统进程问题': [
-        ['城大 Public Examination Results 页面 Timeout 120s exceeded', '1', '顾婷婷（姚雯宣）· 城大其余 5 单全过，属偶发超时']
-      ]
-    },
-    students: [
+      { name: '周乐天', teacher: '谭欣雨', tasks: 1, fail: 1 },
       { name: '姚雯宣', teacher: '顾婷婷', tasks: 1, fail: 1 }
     ]
-  }  ,
+  },
   {
     kind: 'group',
     id: 'gYjx1130',
     label: '姚家鑫组 11-30 ~ 12-06',
     kpis: [
-      { label: '网申成功率', value: '46.2%', cls: 'red', note: '6/13 · 低于大盘 32.1pp（大盘 78.3%）· 连续两周垫底' },
-      { label: '任务总量', value: '13', cls: '', note: '失败 7 · 5 学生 / 3 售后' },
+      { label: '网申成功率', value: '63.2%', cls: 'red', note: '12/19 · 低于大盘 15.1pp（大盘 78.3%）· 曹芃团队并入本组统一统计' },
+      { label: '任务总量', value: '19', cls: '', note: '失败 7 · 13 学生 / 6 售后（含曹芃团队 3 人）' },
       { label: '信息单占失败', value: '71.4%', cls: 'red', note: '5 单：推荐人电话 / 组织为空 / Award Date / 未填申请号' },
-      { label: '可前置拦截失败', value: '5 单', cls: 'red', note: '信息单 5 · 占失败 71% · 拦截后理论 84.6%' }
+      { label: '可前置拦截失败', value: '5 单', cls: 'red', note: '信息单 5 · 占失败 71% · 拦截后理论 89.5%' }
     ],
     alerts: [
-      { level: 'red', text: '组成功率 46.2% 显著低于大盘 78.3%（低 32.1pp），且较上周 54.5% 继续下滑；7 单失败中 5 单是信息单可前置项' },
+      { level: 'red', text: '组成功率 63.2% 显著低于大盘 78.3%（低 15.1pp），较上周合并口径 70.0% 继续下滑；7 单失败中 5 单是信息单可前置项' },
       { level: 'red', text: '龙思帆 7 单仅 2 过（28.6%）：张夏慧港科推荐人电话无效 + 港大 Organization 字段为空、曾煜康 NUS Award Date Year 空选项连续两单、米春雨港中文未填申请号——5 单全为信息单问题，建议逐一核对信息单' },
       { level: 'amber', text: '谭欣雨 3 单 1 过（33.3%）：周乐天港理工成绩单上传 Connection broken（上传中断类第四周出现），孙越峤港理工尝试多次未完成——2 单系统进程问题' },
-      { level: 'green', text: '曹芃（姚组内）3 单全过（100%），本周从姚组口径看表现最好；组内人员较上周调整：李宏瑞退出、龙思帆加入，与上期 3 人口径人数相同但成员不同' },
+      { level: 'green', text: '曹芃 / 顾婷婷 / 仓雨欣 / 胡心伟 4 人本周全部完成（共 9 单 100%），曹芃团队持续稳定' },
       { level: 'amber', text: 'NUS「Award Date Year 无唯一空选项」同一学生（曾煜康）连续两天出现 2 单，属院校库/表单适配问题，建议自动化侧登记' }
     ],
     people: [
+      { name: '龙思帆', tasks: 7, students: 3, ok: 2, fail: 5, prog: 0, sr: 28.6, fr: 71.4 },
       { name: '曹芃', tasks: 3, students: 2, ok: 3, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
       { name: '谭欣雨', tasks: 3, students: 3, ok: 1, fail: 2, prog: 0, sr: 33.3, fr: 66.7 },
-      { name: '龙思帆', tasks: 7, students: 3, ok: 2, fail: 5, prog: 0, sr: 28.6, fr: 71.4 }
+      { name: '胡心伟', tasks: 3, students: 2, ok: 3, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '仓雨欣', tasks: 2, students: 2, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '顾婷婷', tasks: 1, students: 1, ok: 1, fail: 0, prog: 0, sr: 100.0, fr: 0.0 }
     ],
     attr: [
       { name: '信息单维护失误', n: 5, color: COLORS.info },
       { name: '系统进程问题', n: 2, color: COLORS.sys }
     ],
     daily: [
-      { d: '11-30', t: 1, sr: 0.0 }, { d: '12-01', t: 7, sr: 57.1 },
-      { d: '12-02', t: 3, sr: 33.3 }, { d: '12-03', t: 2, sr: 50.0 }
+      { d: '11-30', t: 1, sr: 0.0 }, { d: '12-01', t: 9, sr: 66.7 },
+      { d: '12-02', t: 3, sr: 33.3 }, { d: '12-03', t: 4, sr: 75.0 },
+      { d: '12-04', t: 2, sr: 100.0 }
     ],
     topFails: {
       '信息单维护失误': [
@@ -606,33 +578,6 @@ const GROUPS = [
       { name: '周乐天', teacher: '谭欣雨', tasks: 1, fail: 1 },
       { name: '孙越峤', teacher: '谭欣雨', tasks: 1, fail: 1 }
     ]
-  },
-  {
-    kind: 'group',
-    id: 'gYjx1130b',
-    label: '曹芃组 11-30 ~ 12-06',
-    kpis: [
-      { label: '网申成功率', value: '100%', cls: 'green', note: '6/6 · 高于大盘 21.7pp（大盘 78.3%）· 全过' },
-      { label: '任务总量', value: '6', cls: '', note: '失败 0 · 5 学生 / 3 售后' },
-      { label: '系统进程占失败', value: '0%', cls: 'green', note: '本周零失败' },
-      { label: '可前置拦截失败', value: '0 单', cls: 'green', note: '连续两周零信息单失败' }
-    ],
-    alerts: [
-      { level: 'green', text: '曹芃组本周 3 人 6 单全部完成（100%），较上周 88.9% 进一步提升，连续两周跑赢大盘（本周高 21.7pp）' },
-      { level: 'green', text: '胡心伟 3 单、仓雨欣 2 单、顾婷婷 1 单，全部成功；覆盖港大 / 城大 / 港理工等院校' },
-      { level: 'amber', text: '本周样本量较小（6 单），成功率 100% 参考性有限，需持续观察' }
-    ],
-    people: [
-      { name: '胡心伟', tasks: 3, students: 2, ok: 3, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
-      { name: '仓雨欣', tasks: 2, students: 2, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
-      { name: '顾婷婷', tasks: 1, students: 1, ok: 1, fail: 0, prog: 0, sr: 100.0, fr: 0.0 }
-    ],
-    attr: [],
-    daily: [
-      { d: '12-01', t: 2, sr: 100.0 }, { d: '12-03', t: 2, sr: 100.0 }, { d: '12-04', t: 2, sr: 100.0 }
-    ],
-    topFails: {},
-    students: []
   }
 ];
 
