@@ -48,7 +48,7 @@
 <body>
 
 <h1>自动网申 · 姚家鑫组 / 曹芃组周数据看板</h1>
-<div class="sub">数据口径：成功率 = 完成/(完成+失败)，进行中不计入分母 ｜ 失败归因：系统进程 / 信息单失误 / 院校库适配 / 其他 ｜ 11-23 起曹芃升任售后主管，顾婷婷/仓雨欣/胡心伟划入曹芃组</div>
+<div class="sub">数据口径：成功率 = 完成/(完成+失败)，进行中不计入分母 ｜ 失败归因：系统进程 / 信息单失误 / 院校库适配 / 其他 ｜ 11-23 起曹芃升任售后主管，顾婷婷/仓雨欣/胡心伟划入曹芃组 ｜ 11-30 起姚组李宏瑞退出、龙思帆加入</div>
 
 <div class="tabs" id="tabs"></div>
 <div id="sections"></div>
@@ -556,6 +556,83 @@ const GROUPS = [
     students: [
       { name: '姚雯宣', teacher: '顾婷婷', tasks: 1, fail: 1 }
     ]
+  }  ,
+  {
+    kind: 'group',
+    id: 'gYjx1130',
+    label: '姚家鑫组 11-30 ~ 12-06',
+    kpis: [
+      { label: '网申成功率', value: '46.2%', cls: 'red', note: '6/13 · 低于大盘 32.1pp（大盘 78.3%）· 连续两周垫底' },
+      { label: '任务总量', value: '13', cls: '', note: '失败 7 · 5 学生 / 3 售后' },
+      { label: '信息单占失败', value: '71.4%', cls: 'red', note: '5 单：推荐人电话 / 组织为空 / Award Date / 未填申请号' },
+      { label: '可前置拦截失败', value: '5 单', cls: 'red', note: '信息单 5 · 占失败 71% · 拦截后理论 84.6%' }
+    ],
+    alerts: [
+      { level: 'red', text: '组成功率 46.2% 显著低于大盘 78.3%（低 32.1pp），且较上周 54.5% 继续下滑；7 单失败中 5 单是信息单可前置项' },
+      { level: 'red', text: '龙思帆 7 单仅 2 过（28.6%）：张夏慧港科推荐人电话无效 + 港大 Organization 字段为空、曾煜康 NUS Award Date Year 空选项连续两单、米春雨港中文未填申请号——5 单全为信息单问题，建议逐一核对信息单' },
+      { level: 'amber', text: '谭欣雨 3 单 1 过（33.3%）：周乐天港理工成绩单上传 Connection broken（上传中断类第四周出现），孙越峤港理工尝试多次未完成——2 单系统进程问题' },
+      { level: 'green', text: '曹芃（姚组内）3 单全过（100%），本周从姚组口径看表现最好；组内人员较上周调整：李宏瑞退出、龙思帆加入，与上期 3 人口径人数相同但成员不同' },
+      { level: 'amber', text: 'NUS「Award Date Year 无唯一空选项」同一学生（曾煜康）连续两天出现 2 单，属院校库/表单适配问题，建议自动化侧登记' }
+    ],
+    people: [
+      { name: '曹芃', tasks: 3, students: 2, ok: 3, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '谭欣雨', tasks: 3, students: 3, ok: 1, fail: 2, prog: 0, sr: 33.3, fr: 66.7 },
+      { name: '龙思帆', tasks: 7, students: 3, ok: 2, fail: 5, prog: 0, sr: 28.6, fr: 71.4 }
+    ],
+    attr: [
+      { name: '信息单维护失误', n: 5, color: COLORS.info },
+      { name: '系统进程问题', n: 2, color: COLORS.sys }
+    ],
+    daily: [
+      { d: '11-30', t: 1, sr: 0.0 }, { d: '12-01', t: 7, sr: 57.1 },
+      { d: '12-02', t: 3, sr: 33.3 }, { d: '12-03', t: 2, sr: 50.0 }
+    ],
+    topFails: {
+      '信息单维护失误': [
+        ['港科 Referee Phone Number of entry 1 is not a valid number', '1', '龙思帆（张夏慧 · 港科）· 推荐人电话格式无效'],
+        ['港大 Organization 字段为空（The following field(s) may be empty）', '1', '龙思帆（张夏慧 · 港大）· Organization / 学位类字段未填'],
+        ['NUS Award Date 第1条 Year 当前页面没有唯一的空选项', '2', '龙思帆（曾煜康 · NUS）· 同一学生连续两天 2 单，表单适配问题'],
+        ['港中文未填写申请号，无法继续网申', '1', '龙思帆（米春雨 · 港中文）· 申请号缺失']
+      ],
+      '系统进程问题': [
+        ['成绩单上传 Connection broken / IncompleteRead', '1', '谭欣雨（周乐天 · 港理工）· 上传中断类第四周出现'],
+        ['尝试多次，任务仍未执行完成', '1', '谭欣雨（孙越峤 · 港理工）']
+      ]
+    },
+    students: [
+      { name: '张夏慧', teacher: '龙思帆', tasks: 2, fail: 2 },
+      { name: '曾煜康', teacher: '龙思帆', tasks: 2, fail: 2 },
+      { name: '米春雨', teacher: '龙思帆', tasks: 1, fail: 1 },
+      { name: '周乐天', teacher: '谭欣雨', tasks: 1, fail: 1 },
+      { name: '孙越峤', teacher: '谭欣雨', tasks: 1, fail: 1 }
+    ]
+  },
+  {
+    kind: 'group',
+    id: 'gYjx1130b',
+    label: '曹芃组 11-30 ~ 12-06',
+    kpis: [
+      { label: '网申成功率', value: '100%', cls: 'green', note: '6/6 · 高于大盘 21.7pp（大盘 78.3%）· 全过' },
+      { label: '任务总量', value: '6', cls: '', note: '失败 0 · 5 学生 / 3 售后' },
+      { label: '系统进程占失败', value: '0%', cls: 'green', note: '本周零失败' },
+      { label: '可前置拦截失败', value: '0 单', cls: 'green', note: '连续两周零信息单失败' }
+    ],
+    alerts: [
+      { level: 'green', text: '曹芃组本周 3 人 6 单全部完成（100%），较上周 88.9% 进一步提升，连续两周跑赢大盘（本周高 21.7pp）' },
+      { level: 'green', text: '胡心伟 3 单、仓雨欣 2 单、顾婷婷 1 单，全部成功；覆盖港大 / 城大 / 港理工等院校' },
+      { level: 'amber', text: '本周样本量较小（6 单），成功率 100% 参考性有限，需持续观察' }
+    ],
+    people: [
+      { name: '胡心伟', tasks: 3, students: 2, ok: 3, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '仓雨欣', tasks: 2, students: 2, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '顾婷婷', tasks: 1, students: 1, ok: 1, fail: 0, prog: 0, sr: 100.0, fr: 0.0 }
+    ],
+    attr: [],
+    daily: [
+      { d: '12-01', t: 2, sr: 100.0 }, { d: '12-03', t: 2, sr: 100.0 }, { d: '12-04', t: 2, sr: 100.0 }
+    ],
+    topFails: {},
+    students: []
   }
 ];
 
