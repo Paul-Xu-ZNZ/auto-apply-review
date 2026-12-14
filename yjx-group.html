@@ -48,7 +48,7 @@
 <body>
 
 <h1>自动网申 · 姚家鑫组周数据看板</h1>
-<div class="sub">数据口径：成功率 = 完成/(完成+失败)，进行中不计入分母 ｜ 失败归因：系统进程 / 信息单失误 / 院校库适配 / 其他 ｜ 曹芃团队（顾婷婷/仓雨欣/胡心伟）本质同属本组，11-23 起统一合并统计 ｜ 11-30 起李宏瑞退出、龙思帆加入</div>
+<div class="sub">数据口径：成功率 = 完成/(完成+失败)，进行中不计入分母 ｜ 失败归因：系统进程 / 信息单失误 / 院校库适配 / 其他 ｜ 曹芃团队（顾婷婷/仓雨欣/胡心伟）本质同属本组，11-23 起统一合并统计 ｜ 11-30 起李宏瑞退出、龙思帆加入；12-07 起李宏瑞回归</div>
 
 <div class="tabs" id="tabs"></div>
 <div id="sections"></div>
@@ -577,6 +577,50 @@ const GROUPS = [
       { name: '米春雨', teacher: '龙思帆', tasks: 1, fail: 1 },
       { name: '周乐天', teacher: '谭欣雨', tasks: 1, fail: 1 },
       { name: '孙越峤', teacher: '谭欣雨', tasks: 1, fail: 1 }
+    ]
+  },
+  {
+    id: 'gYjx1207',
+    label: '姚家鑫组 12-07 ~ 12-13',
+    kpis: [
+      { label: '网申成功率', value: '87.0%', cls: 'green', note: '20/23 · 高于大盘 9.6pp（大盘 77.4%）· 连续两周下滑后强势反弹' },
+      { label: '任务总量', value: '23', cls: '', note: '失败 3 · 13 学生 / 6 售后（含曹芃团队）' },
+      { label: '信息单占失败', value: '100%', cls: 'amber', note: '3 单全为信息单：NUS 教育经历 / 港大 Position / 港大 Organization 字段空' },
+      { label: '可前置拦截失败', value: '3 单', cls: 'amber', note: '信息单 3 · 占失败 100% · 拦截后理论 100%' }
+    ],
+    alerts: [
+      { level: 'green', text: '组成功率 87.0% 强势反弹（上周 63.2% → 本周 87.0%，+23.8pp），高于大盘 77.4%（+9.6pp），结束连续两周低于大盘' },
+      { level: 'green', text: '曹芃团队（曹芃/仓雨欣/胡心伟）本周 12 单全部完成、连续两周 100%，保持稳定' },
+      { level: 'amber', text: '谭欣雨 8 单 2 失败（75.0%）：赵梓彤 NUS 教育经历填写失败 + 港大 Position 字段为空——同一学生赵梓彤 5 单 2 失败，建议核对信息单' },
+      { level: 'amber', text: '李宏瑞本周回归，1 单香港大学 Organization 字段为空（The following field(s) may be empty），属信息单可拦截项' },
+      { level: 'amber', text: '本周 3 单失败全部为信息单类、无系统进程问题；港大「字段为空」连续多周出现（Position/Organization），建议提交前核对必填字段' }
+    ],
+    people: [
+      { name: '谭欣雨', tasks: 8, students: 4, ok: 6, fail: 2, prog: 0, sr: 75.0, fr: 25.0 },
+      { name: '仓雨欣', tasks: 6, students: 2, ok: 6, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '胡心伟', tasks: 4, students: 2, ok: 4, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '曹芃', tasks: 2, students: 2, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '龙思帆', tasks: 2, students: 2, ok: 2, fail: 0, prog: 0, sr: 100.0, fr: 0.0 },
+      { name: '李宏瑞', tasks: 1, students: 1, ok: 0, fail: 1, prog: 0, sr: 0.0, fr: 100.0 }
+    ],
+    attr: [
+      { name: '信息单维护失误', n: 3, color: COLORS.info }
+    ],
+    daily: [
+      { d: '12-07', t: 5, sr: 60.0 }, { d: '12-08', t: 6, sr: 100.0 },
+      { d: '12-09', t: 4, sr: 100.0 }, { d: '12-10', t: 4, sr: 100.0 },
+      { d: '12-11', t: 3, sr: 100.0 }, { d: '12-13', t: 1, sr: 0.0 }
+    ],
+    topFails: {
+      '信息单维护失误': [
+        ['NUS 填写教育经历过程中出现错误', '1', '谭欣雨（赵梓彤 · 新加坡国立大学）· 教育经历字段问题'],
+        ['港大 The following field(s) may be empty: Position', '1', '谭欣雨（赵梓彤 · 香港大学）· Position 字段为空'],
+        ['港大 The following field(s) may be empty: Organization', '1', '李宏瑞（丘杨 · 香港大学）· Organization 字段为空']
+      ]
+    },
+    students: [
+      { name: '赵梓彤', teacher: '谭欣雨', tasks: 5, fail: 2 },
+      { name: '丘杨', teacher: '李宏瑞', tasks: 1, fail: 1 }
     ]
   }
 ];
